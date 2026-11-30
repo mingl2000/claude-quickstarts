@@ -10,14 +10,14 @@ A minimal harness demonstrating long-running autonomous coding with the Claude A
 # Install Claude Code CLI (latest version required)
 npm install -g @anthropic-ai/claude-code
 
-# Install Python dependencies
-pip install -r requirements.txt
+# Install Python dependencies (requires uv: https://docs.astral.sh/uv/)
+uv sync
 ```
 
 Verify your installations:
 ```bash
 claude --version  # Should be latest version
-pip show claude-code-sdk  # Check SDK is installed
+uv pip show claude-code-sdk  # Check SDK is installed
 ```
 
 **API Key:** Set your Anthropic API key:
@@ -28,12 +28,12 @@ export ANTHROPIC_API_KEY='your-api-key-here'
 ## Quick Start
 
 ```bash
-python autonomous_agent_demo.py --project-dir ./my_project
+uv run autonomous_agent_demo.py --project-dir ./my_project
 ```
 
 For testing with limited iterations:
 ```bash
-python autonomous_agent_demo.py --project-dir ./my_project --max-iterations 3
+uv run autonomous_agent_demo.py --project-dir ./my_project --max-iterations 3
 ```
 
 ## Important Timing Expectations
@@ -91,7 +91,8 @@ autonomous-coding/
 │   ├── app_spec.txt          # Application specification
 │   ├── initializer_prompt.md # First session prompt
 │   └── coding_prompt.md      # Continuation session prompt
-└── requirements.txt          # Python dependencies
+├── pyproject.toml            # Python project and dependencies (uv)
+└── uv.lock                   # Locked dependency versions
 ```
 
 ## Generated Project Structure
