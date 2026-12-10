@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 
 from agent import run_autonomous_agent
+from client import has_credentials
 
 
 # Configuration
@@ -44,7 +45,10 @@ Examples:
   python autonomous_agent_demo.py --project-dir ./claude_clone
 
 Environment Variables:
-  ANTHROPIC_API_KEY    Your Anthropic API key (required)
+  None needed if you are signed in with `claude login` (Claude Pro/Max subscription).
+  Otherwise set one of:
+  CLAUDE_CODE_OAUTH_TOKEN  A Claude Pro/Max subscription token (from `claude setup-token`)
+  ANTHROPIC_API_KEY        Your Anthropic API key
         """,
     )
 
@@ -76,11 +80,12 @@ def main() -> None:
     """Main entry point."""
     args = parse_args()
 
-    # Check for API key
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("Error: ANTHROPIC_API_KEY environment variable not set")
-        print("\nGet your API key from: https://console.anthropic.com/")
-        print("\nThen set it:")
+    # Check for credentials: a saved `claude login`, a subscription token, or an API key
+    if not has_credentials():
+        print("Error: no Claude credentials found")
+        print("\nUse your Claude Pro/Max subscription:")
+        print("  claude login")
+        print("\nOr use an API key from https://console.anthropic.com/:")
         print("  export ANTHROPIC_API_KEY='your-api-key-here'")
         return
 

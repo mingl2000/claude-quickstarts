@@ -37,6 +37,17 @@ BUILTIN_TOOLS = [
 ]
 
 
+def has_credentials() -> bool:
+    """
+    Return True if the Claude Code CLI has something to authenticate with:
+    an API key, a subscription token, or a saved `claude login`.
+    """
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return True
+    config_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+    return (config_dir / ".credentials.json").exists()
+
+
 def create_client(project_dir: Path, model: str) -> ClaudeSDKClient:
     """
     Create a Claude Agent SDK client with multi-layered security.
@@ -54,11 +65,11 @@ def create_client(project_dir: Path, model: str) -> ClaudeSDKClient:
     3. Security hooks - Bash commands validated against an allowlist
        (see security.py for ALLOWED_COMMANDS)
     """
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
+    if not has_credentials():
         raise ValueError(
-            "ANTHROPIC_API_KEY environment variable not set.\n"
-            "Get your API key from: https://console.anthropic.com/"
+            "No Claude credentials found. Either run `claude login` with your\n"
+            "Claude subscription, set CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`),\n"
+            "or set ANTHROPIC_API_KEY (from https://console.anthropic.com/)."
         )
 
     # Create comprehensive security settings
